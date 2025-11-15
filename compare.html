@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>ספירת יהודי ארץ ישראל – השוואת מושבות</title>
+    <!-- Plotly library for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <!-- Comparison data loaded as a JS variable -->
+    <script src="comparison_data_full.js"></script>
+    <!-- We'll define a language dataset explicitly because the original comparison data contains zero values for languages -->
+    <script>
+        /*
+         * The langDataset object below provides the categories and per-settlement values for the
+         * language metric. It is generated from the settlement data and lists the top spoken
+         * languages across all settlements along with the number of speakers (persons). There is no
+         * houses data for languages, so houses values are zero. When comparing languages, the
+         * comparison chart will use this dataset instead of the one from comparisonData.
+         */
+        const langDataset = {"categories": ["עברית", "ז'רגונית", "ערבית", "אי מסומן", "ספרדית", "אי- מסומן", "רוסית", "עד שנה ", "עד שנה אחת", "צרפתית"], "values": {"גדרה": [{"persons": 96, "houses": 0}, {"persons": 56, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 63, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 0, "houses": 0}], "הר טוב": [{"persons": 52, "houses": 0}, {"persons": 6, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 47, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "זכרון יעקב": [{"persons": 270, "houses": 0}, {"persons": 420, "houses": 0}, {"persons": 160, "houses": 0}, {"persons": 37, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 6, "houses": 0}], "חדרה": [{"persons": 206, "houses": 0}, {"persons": 118, "houses": 0}, {"persons": 158, "houses": 0}, {"persons": 3, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 13, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "יבנאל": [{"persons": 286, "houses": 0}, {"persons": 80, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 18, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 8, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "יסוד המעלה ": [{"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "כפר תבור": [{"persons": 128, "houses": 0}, {"persons": 20, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 4, "houses": 0}, {"persons": 3, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 5, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "כרכור": [{"persons": 22, "houses": 0}, {"persons": 4, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "מוצא": [{"persons": 16, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "מקוה ישראל": [{"persons": 46, "houses": 0}, {"persons": 4, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 32, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "משמר הירדן": [{"persons": 52, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "נחלת יהודה ": [{"persons": 77, "houses": 0}, {"persons": 3, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "נס ציונה": [{"persons": 284, "houses": 0}, {"persons": 29, "houses": 0}, {"persons": 4, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "סג'רה": [{"persons": 102, "houses": 0}, {"persons": 27, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 65, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 2, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "עקרון": [{"persons": 315, "houses": 0}, {"persons": 49, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "עתלית": [{"persons": 20, "houses": 0}, {"persons": 3, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "פתח תקווה": [{"persons": 1556, "houses": 0}, {"persons": 1117, "houses": 0}, {"persons": 90, "houses": 0}, {"persons": 37, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 31, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "ראש פנה ": [{"persons": 356, "houses": 0}, {"persons": 182, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 27, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "ראשון לציון": [{"persons": 658, "houses": 0}, {"persons": 512, "houses": 0}, {"persons": 202, "houses": 0}, {"persons": 62, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 10, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}], "רחובות": [{"persons": 653, "houses": 0}, {"persons": 392, "houses": 0}, {"persons": 75, "houses": 0}, {"persons": 29, "houses": 0}, {"persons": 1, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 7, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}, {"persons": 0, "houses": 0}]}};
+    </script>
+    <style>
+        /* Basic reset and typography */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f7f9;
+            color: #222;
+            direction: rtl;
+        }
+        a { text-decoration: none; }
+        /* Navigation bar styling */
+        .navbar {
+            background-color: #002f52;
+            color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: #ffffff;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .navbar a:hover { text-decoration: underline; }
+        /* Header containing logo, title and credits */
+        .header {
+            background-color: #ffffff;
+            border-bottom: 4px solid #002f52;
+            padding: 20px;
+            text-align: center;
+        }
+        .title-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .title-container img {
+            /* default height will be overridden */
+            height: 60px;
+        }
+        .logo-haifa {
+            /* enlarge the university logo to span roughly two lines of text */
+            height: 110px;
+        }
+        .logo-eliahu {
+            /* enlarge the Eliyahu Lab logo to match the university logo */
+            height: 110px;
+        }
+        .title-container h1 {
+            margin: 0;
+            font-size: 2.2em;
+            color: #002f52;
+        }
+        .header p {
+            margin: 5px 0 0;
+            color: #555;
+            font-size: 1em;
+        }
+        /* Controls container */
+        .controls-section {
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 200px;
+        }
+        .control-group label {
+            font-weight: bold;
+            color: #002f52;
+            margin-bottom: 5px;
+        }
+        select {
+            padding: 8px;
+            font-size: 1em;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            min-width: 200px;
+            direction: rtl;
+        }
+        .checkboxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+        .checkboxes label {
+            display: flex;
+            align-items: center;
+            margin-left: 8px;
+            font-size: 0.9em;
+            color: #002f52;
+        }
+        .checkboxes input[type="checkbox"] {
+            margin-left: 4px;
+        }
+        /* Toggle buttons for absolute vs percent */
+        .toggle-btn {
+            background-color: #e0e0e0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            color: #002f52;
+            font-weight: bold;
+        }
+        .toggle-btn.active {
+            background-color: #002f52;
+            color: #ffffff;
+        }
+        /* Chart container */
+        .chart-wrapper {
+            margin: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px;
+        }
+        @media (max-width: 800px) {
+            .control-group { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation bar -->
+    <div class="navbar">
+        <div>
+            <a href="index.html">עמוד ראשי</a>
+            <a href="settlement.html">ניתוח לפי מושבה</a>
+            <a href="compare.html">השוואת מושבות</a>
+        </div>
+        <div>ספירת יהודי ארץ ישראל</div>
+    </div>
+    <!-- Header with logos and title -->
+    <div class="header">
+        <div class="title-container">
+            <img src="haifa_logo.png" alt="University of Haifa Logo" class="logo-haifa">
+            <h1>ספירת יהודי ארץ ישראל 1918</h1>
+            <img src="logo light blue.png" alt="Eliyahu Lab Logo" class="logo-eliahu">
+        </div>
+        <p>פרופ' יובל בן־בסט וד"ר אליעזר באומגרטן</p>
+    </div>
+    <!-- Controls for metric selection, settlement selection and mode toggle -->
+    <div class="controls-section">
+        <div class="control-group">
+            <label for="metricSelect">בחר סוג מידע:</label>
+            <select id="metricSelect">
+                <option value="adot">עדה</option>
+                <option value="size">גודל בתי אב</option>
+                <option value="status">מצב משפחתי</option>
+                <option value="birth">ארץ לידה</option>
+                <option value="lang">שפות</option>
+                <option value="profession">קבוצת מקצוע</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>בחר מושבות:</label>
+            <div id="settlementCheckboxes" class="checkboxes"></div>
+        </div>
+        <div class="control-group">
+            <label>מצב תצוגה:</label>
+            <div>
+                <button id="absoluteBtn" class="toggle-btn active">מספרים מוחלטים</button>
+                <button id="percentBtn" class="toggle-btn">אחוזים</button>
+            </div>
+        </div>
+    </div>
+    <!-- Chart container -->
+    <div class="chart-wrapper">
+        <div id="compare-chart" style="width:100%;height:500px;"></div>
+    </div>
+    <script>
+        // Color palette for settlements (assign each settlement a base color)
+        const colorPalette = [
+            '#002f52', '#006699', '#0099c6', '#00a0b0', '#1d91c0', '#00838f', '#007c91', '#005f73',
+            '#2c7fb8', '#2c6289', '#00556f', '#004d70', '#336699', '#3399cc', '#0073b3', '#0f8fb4',
+            '#336699', '#7393b3', '#2a589a', '#005587'
+        ];
+        // Function to lighten a hex color by a given percentage (0-1)
+        function lightenColor(hex, percent) {
+            const num = parseInt(hex.replace('#',''), 16);
+            let r = (num >> 16) & 0xFF;
+            let g = (num >> 8) & 0xFF;
+            let b = num & 0xFF;
+            r = Math.min(255, Math.round(r + (255 - r) * percent));
+            g = Math.min(255, Math.round(g + (255 - g) * percent));
+            b = Math.min(255, Math.round(b + (255 - b) * percent));
+            return '#' + r.toString(16).padStart(2,'0') + g.toString(16).padStart(2,'0') + b.toString(16).padStart(2,'0');
+        }
+        // Metric names for chart titles
+        const metricNames = {
+            'adot': 'התפלגות עדות',
+            'size': 'התפלגות גודל בתי אב',
+            'status': 'התפלגות מצב משפחתי',
+            'birth': 'התפלגות ארצות לידה',
+            'lang': 'התפלגות שפות',
+            'profession': 'התפלגות קבוצות מקצוע'
+        };
+        let currentMode = 'absolute';
+        // Populate settlement checkboxes based on keys from comparisonData
+        const settlements = Object.keys(comparisonData['adot'].values);
+        const checkboxContainer = document.getElementById('settlementCheckboxes');
+        settlements.forEach((name, index) => {
+            const label = document.createElement('label');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = name;
+            cb.checked = index < 5; // default: first 5 settlements selected
+            cb.classList.add('settlementCheckbox');
+            label.appendChild(cb);
+            label.appendChild(document.createTextNode(' ' + name));
+            checkboxContainer.appendChild(label);
+        });
+        // Update chart when metric, settlement or mode changes
+        function updateCompareChart() {
+            const metric = document.getElementById('metricSelect').value;
+            // Determine categories and values for selected metric.
+            // Use the custom langDataset when comparing languages as the original comparisonData has zero values.
+            let categories, values;
+            if (metric === 'lang') {
+                categories = langDataset.categories;
+                values = langDataset.values;
+            } else {
+                categories = comparisonData[metric].categories;
+                values = comparisonData[metric].values;
+            }
+            // Collect selected settlements
+            const selected = [];
+            const checkboxes = document.getElementsByClassName('settlementCheckbox');
+            for (const cb of checkboxes) {
+                if (cb.checked) selected.push(cb.value);
+            }
+            // If none selected, clear chart
+            if (selected.length === 0) {
+                Plotly.purge('compare-chart');
+                return;
+            }
+            const traces = [];
+            selected.forEach((settlement, idx) => {
+                const baseColor = colorPalette[idx % colorPalette.length];
+                const lighten = lightenColor(baseColor, 0.4);
+                // Extract persons and houses arrays
+                const personsArray = [];
+                const housesArray = [];
+                const categoryValues = values[settlement];
+                // Compute totals for percentage calculation
+                let totalPersons = 0;
+                let totalHouses = 0;
+                categoryValues.forEach(entry => {
+                    totalPersons += entry.persons || 0;
+                    totalHouses += entry.houses || 0;
+                });
+                categories.forEach((cat, i) => {
+                    const entry = categoryValues[i] || {persons: 0, houses: 0};
+                    let p = entry.persons || 0;
+                    let h = entry.houses || 0;
+                    if (currentMode === 'percent') {
+                        p = totalPersons ? (p / totalPersons) * 100 : 0;
+                        h = totalHouses ? (h / totalHouses) * 100 : 0;
+                    }
+                    personsArray.push(p);
+                    housesArray.push(h);
+                });
+                // Add persons trace if there is any data
+                if (personsArray.some(v => v > 0)) {
+                    traces.push({
+                        x: categories,
+                        y: personsArray,
+                        name: settlement + ' - נפשות',
+                        type: 'bar',
+                        marker: { color: baseColor },
+                        legendgroup: settlement
+                    });
+                }
+                // Add houses trace if there is any data
+                if (housesArray.some(v => v > 0)) {
+                    traces.push({
+                        x: categories,
+                        y: housesArray,
+                        name: settlement + ' - בתי אב',
+                        type: 'bar',
+                        marker: { color: lighten },
+                        legendgroup: settlement
+                    });
+                }
+            });
+            const layout = {
+                barmode: 'group',
+                title: { text: metricNames[metric] || '', font: { size: 18, color: '#002f52' } },
+                margin: { t: 60, r: 10, l: 60, b: 100 },
+                xaxis: { tickfont: { size: 12 }, automargin: true },
+                yaxis: { title: currentMode === 'percent' ? 'אחוזים (%)' : 'כמות', tickfont: { size: 12 }, automargin: true },
+                legend: { orientation: 'h', x: 0.5, y: 1.25, xanchor: 'center' }
+            };
+            Plotly.newPlot('compare-chart', traces, layout, {responsive: true});
+        }
+        // Event listeners for controls
+        document.getElementById('metricSelect').addEventListener('change', updateCompareChart);
+        document.getElementById('absoluteBtn').addEventListener('click', () => {
+            currentMode = 'absolute';
+            document.getElementById('absoluteBtn').classList.add('active');
+            document.getElementById('percentBtn').classList.remove('active');
+            updateCompareChart();
+        });
+        document.getElementById('percentBtn').addEventListener('click', () => {
+            currentMode = 'percent';
+            document.getElementById('percentBtn').classList.add('active');
+            document.getElementById('absoluteBtn').classList.remove('active');
+            updateCompareChart();
+        });
+        // Add change listener to each checkbox after creation
+        document.querySelectorAll('.settlementCheckbox').forEach(cb => {
+            cb.addEventListener('change', updateCompareChart);
+        });
+        // Initial chart draw
+        document.addEventListener('DOMContentLoaded', updateCompareChart);
+    </script>
+</body>
+</html>

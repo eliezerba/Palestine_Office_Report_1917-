@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>ספירת יהודי ארץ ישראל – עמוד ראשי</title>
+    <!-- Plotly for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <!-- Removed Leaflet; map will be rendered using Plotly's scattergeo -->
+    <style>
+        /* Reset and basic styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f7f9;
+            color: #222;
+            direction: rtl;
+        }
+        a {
+            text-decoration: none;
+        }
+        /* Navigation bar */
+        .navbar {
+            background-color: #002f52;
+            color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: #ffffff;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+        /* Header with logo and title */
+        .header {
+            background-color: #ffffff;
+            border-bottom: 4px solid #002f52;
+            padding: 20px;
+            text-align: center;
+        }
+        .title-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .title-container img {
+            /* default height will be overridden for specific logos */
+            height: 60px;
+        }
+        /* Specific logo sizes */
+        .logo-haifa {
+            /* enlarge the university logo to span roughly two lines of text */
+            height: 110px;
+        }
+        .logo-eliahu {
+            /* enlarge the Eliyahu Lab logo to match the university logo */
+            height: 110px;
+        }
+        .title-container h1 {
+            margin: 0;
+            font-size: 2.2em;
+            color: #002f52;
+        }
+        .header p {
+            margin: 5px 0 0;
+            color: #555;
+            font-size: 1em;
+        }
+        /* Map container */
+        #map {
+            width: 100%;
+            /* give the map a bit more vertical space */
+            height: 550px;
+            margin: 0;
+        }
+        /* Controls for data mode */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .toggle-btn {
+            background-color: #e0e0e0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            color: #002f52;
+            font-weight: bold;
+        }
+        .toggle-btn.active {
+            background-color: #002f52;
+            color: #ffffff;
+        }
+        /* Charts container */
+        .charts-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        .chart-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px;
+            width: calc(50% - 30px);
+            min-width: 300px;
+        }
+        .chart-card h3 {
+            text-align: center;
+            color: #002f52;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        @media (max-width: 800px) {
+            .chart-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div class="navbar">
+        <div>
+            <a href="index.html">עמוד ראשי</a>
+            <a href="settlement.html">ניתוח לפי מושבה</a>
+            <a href="compare.html">השוואת מושבות</a>
+        </div>
+        <div>ספירת יהודי ארץ ישראל</div>
+    </div>
+
+    <!-- Header with logos and title -->
+    <div class="header">
+        <div class="title-container">
+            <!-- University of Haifa logo (enlarged) -->
+            <img src="haifa_logo.png" alt="University of Haifa Logo" class="logo-haifa">
+            <h1>ספירת יהודי ארץ ישראל 1918</h1>
+            <!-- Eliyahu lab logo on the opposite side -->
+            <img src="logo light blue.png" alt="Eliyahu Lab Logo" class="logo-eliahu">
+        </div>
+        <p>פרופ' יובל בן־בסט וד"ר אליעזר באומגרטן</p>
+    </div>
+
+    <!-- Map of settlements -->
+    <div id="map"></div>
+
+    <!-- Controls to switch between absolute numbers and percentages -->
+    <div class="controls">
+        <span style="font-weight:bold;color:#002f52;">מצב תצוגה:</span>
+        <button id="absoluteBtn" class="toggle-btn active">מספרים מוחלטים</button>
+        <button id="percentBtn" class="toggle-btn">אחוזים</button>
+    </div>
+
+    <!-- Charts container -->
+    <div class="charts-container">
+        <div class="chart-card">
+            <h3>התפלגות עדות (Top 10)</h3>
+            <div id="adot-overview" style="width:100%;height:350px;"></div>
+        </div>
+        <div class="chart-card">
+            <h3>התפלגות גודל בתי אב (Top 10)</h3>
+            <div id="size-overview" style="width:100%;height:350px;"></div>
+        </div>
+        <div class="chart-card">
+            <h3>התפלגות מצב משפחתי (Top 10)</h3>
+            <div id="status-overview" style="width:100%;height:350px;"></div>
+        </div>
+        <div class="chart-card">
+            <h3>התפלגות ארצות לידה (Top 10)</h3>
+            <div id="birth-overview" style="width:100%;height:350px;"></div>
+        </div>
+        <div class="chart-card">
+            <h3>התפלגות שפות (Top 10)</h3>
+            <div id="lang-overview" style="width:100%;height:350px;"></div>
+        </div>
+        <div class="chart-card">
+            <h3>התפלגות קבוצות מקצוע (Top 10)</h3>
+            <div id="profession-overview" style="width:100%;height:350px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Aggregated data across all settlements (persons and houses). These values
+        // are inserted by a preprocessing script and correspond to the top 10
+        // categories for each metric.
+        const aggregatedData = {
+            "adot": {"categories": ["אשכנזים", "תימנים", "ספרדים", "קורדים", "פרסים", "גרים", "גורזים", "אורפלים", "גורז'ים", "מערבים"], "persons": [7695, 1294, 586, 115, 103, 67, 48, 37, 25, 21], "houses": [2302, 449, 171, 31, 24, 17, 13, 9, 10, 5]},
+            "size": {"categories": [4.0, 5.0, 6.0, 3.0, 7.0, 1.0, 2.0, 8.0, 9.0, 10.0], "persons": [1245, 1236, 1076, 1045, 922, 815, 767, 563, 362, 241], "houses": [296, 292, 240, 243, 219, 204, 194, 143, 91, 64]},
+            "status": {"categories": ["נשויים", "אלמנות", "נשוים", "רוקים", "אלמנים", "נשויות", "רוקות", "נשוייות", "אי מסומנים", "אי-מסומנות"], "persons": [7083, 868, 731, 452, 336, 142, 124, 81, 59, 38], "houses": [2101, 181, 178, 117, 111, 46, 42, 30, 24, 11]},
+            "birth": {"categories": ["א\"י", "אי מסומן", "אמריקה", "גליציה-בוקובינה", "גרמניה", "יוון", "טורקיה", "כורדיסטן", "ליטא", "מצרים"], "persons": [4708, 119, 47, 35, 17, 12, 63, 54, 25, 14], "houses": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+            // Top 10 spoken languages across all settlements (sorted by persons count)
+            // Houses values are not available for languages, so set to zero. Categories are ordered by
+            // decreasing number of speakers: Hebrew, Jargon (Zargoni), Arabic, Unspecified, Spanish,
+            // Unspecified (variant with hyphen), Russian, "עד שנה " (one year), "עד שנה אחת" (one year with aleph), and French.
+            "lang": {"categories": ["עברית", "ז'רגונית", "ערבית", "אי מסומן", "ספרדית", "אי- מסומן", "רוסית", "עד שנה ", "עד שנה אחת", "צרפתית"], "persons": [5195, 3015, 754, 292, 173, 116, 75, 52, 44, 31], "houses": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+            "profession": {"categories": ["בלתי מועסק", "דת ומסורת", "חינוך", "חקלאות", "מלאכה ותעשייה", "מסחר ושירותים", "הלוואות", "עבודות שונות", "שירותים כלליים", "אי מסומן"], "persons": [202, 33, 186, 694, 1076, 190, 22, 202, 73, 244], "houses": [43, 11, 47, 143, 263, 54, 7, 49, 16, 55]}
+        };
+
+        // Coordinates for each settlement. Latitude and longitude values are taken
+        // from reputable sources (e.g., Wikipedia) and cited in the final report.
+        const settlementCoordinates = {
+            "גדרה": {lat: 31.81194, lon: 34.77722},
+            "הר טוב": {lat: 31.76472, lon: 34.99972},
+            "זכרון יעקב": {lat: 32.57083, lon: 34.95167},
+            "חדרה": {lat: 32.45, lon: 34.917},
+            "יבנאל": {lat: 32.70944, lon: 35.49944},
+            "יסוד המעלה ": {lat: 33.05611, lon: 35.60417},
+            "כפר תבור": {lat: 32.68694, lon: 35.42083},
+            "כרכור": {lat: 32.47111, lon: 34.96750},
+            "מוצא": {lat: 31.79389, lon: 35.16833},
+            "מקוה ישראל": {lat: 32.02917, lon: 34.78139},
+            "משמר הירדן": {lat: 33.00500, lon: 35.59889},
+            "נחלת יהודה ": {lat: 31.97903, lon: 34.80031},
+            "נס ציונה": {lat: 31.933, lon: 34.8},
+            "סג'רה": {lat: 32.75833, lon: 35.40194},
+            "עקרון": {lat: 31.84972, lon: 34.84306},
+            "עתלית": {lat: 32.68722, lon: 34.93833},
+            "פתח תקווה": {lat: 32.08889, lon: 34.88639},
+            "ראש פנה ": {lat: 32.97, lon: 35.54222},
+            "ראשון לציון": {lat: 31.95, lon: 34.8},
+            "רחובות": {lat: 31.89694, lon: 34.81667}
+        };
+
+        let currentMode = 'absolute';
+
+        // Initialize a map using Plotly scattergeo (no external tiles required)
+        function initMap() {
+            const latitudes = [];
+            const longitudes = [];
+            const names = [];
+            for (const name in settlementCoordinates) {
+                const coords = settlementCoordinates[name];
+                latitudes.push(coords.lat);
+                longitudes.push(coords.lon);
+                names.push(name);
+            }
+            const mapData = [{
+                type: 'scattergeo',
+                lat: latitudes,
+                lon: longitudes,
+                text: names,
+                customdata: names,
+                mode: 'markers+text',
+                textposition: 'top center',
+                marker: { size: 8, color: '#0099c6' }
+            }];
+            const mapLayout = {
+                geo: {
+                    // centre over the region of Palestine/Israel to include all settlements
+                    center: { lat: 32.0, lon: 35.0 },
+                    // widen the longitude and latitude ranges to give the map more breathing room
+                    lonaxis: { range: [33.5, 36.5] },
+                    lataxis: { range: [30.5, 34.0] },
+                    showland: true,
+                    landcolor: '#eaeef2',
+                    showcoastlines: false,
+                    // emphasise provincial borders within the region
+                    countrycolor: '#888',
+                    showframe: false,
+                    subunitcolor: '#bbb',
+                    subunitwidth: 1,
+                    bgcolor: '#f5f7f9'
+                },
+                margin: { t: 0, r: 0, l: 0, b: 0 },
+                showlegend: false
+            };
+            Plotly.newPlot('map', mapData, mapLayout, {responsive: true}).then(() => {
+                // Add click handler: navigate to settlement analysis page with selected settlement
+                document.getElementById('map').on('plotly_click', function(eventData) {
+                    if (eventData.points && eventData.points.length > 0) {
+                        const settlementName = eventData.points[0].customdata;
+                        if (settlementName) {
+                            // Trim trailing spaces and encode
+                            const nameTrimmed = settlementName.trim();
+                            window.location.href = 'settlement.html?name=' + encodeURIComponent(nameTrimmed);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Draw bar charts for each metric
+        function drawCharts() {
+            for (const metric in aggregatedData) {
+                const categories = aggregatedData[metric].categories;
+                // Copy arrays to avoid direct mutation
+                const persons = aggregatedData[metric].persons.slice();
+                const houses = aggregatedData[metric].houses.slice();
+                let yPersons = persons;
+                let yHouses = houses;
+                let yAxisTitle = 'כמות';
+                if (currentMode === 'percent') {
+                    // Compute total for persons and houses separately and convert to percentages
+                    const totalPersons = persons.reduce((a, b) => a + b, 0);
+                    const totalHouses = houses.reduce((a, b) => a + b, 0);
+                    yPersons = persons.map(v => totalPersons ? (v / totalPersons * 100) : 0);
+                    yHouses = houses.map(v => totalHouses ? (v / totalHouses * 100) : 0);
+                    yAxisTitle = 'אחוזים (%)';
+                }
+                const traces = [];
+                // Only add persons trace if there are any non-zero values
+                if (yPersons.some(v => v > 0)) {
+                    traces.push({
+                        x: categories,
+                        y: yPersons,
+                        name: 'נפשות',
+                        type: 'bar',
+                        marker: { color: '#002f52' }
+                    });
+                }
+                // Only add houses trace if there are any non-zero values
+                if (yHouses.some(v => v > 0)) {
+                    traces.push({
+                        x: categories,
+                        y: yHouses,
+                        name: 'בתי אב',
+                        type: 'bar',
+                        marker: { color: '#0099c6' }
+                    });
+                }
+                const layout = {
+                    barmode: 'group',
+                    margin: { t: 20, r: 10, l: 40, b: 80 },
+                    xaxis: { tickfont: { size: 12 } },
+                    yaxis: { title: yAxisTitle, tickfont: { size: 12 } },
+                    legend: { orientation: 'h', x: 0.5, y: 1.1, xanchor: 'center' }
+                };
+                Plotly.newPlot(metric + '-overview', traces, layout, {responsive: true});
+            }
+        }
+
+        // Event listeners for toggle buttons
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('absoluteBtn').addEventListener('click', () => {
+                currentMode = 'absolute';
+                document.getElementById('absoluteBtn').classList.add('active');
+                document.getElementById('percentBtn').classList.remove('active');
+                drawCharts();
+            });
+            document.getElementById('percentBtn').addEventListener('click', () => {
+                currentMode = 'percent';
+                document.getElementById('percentBtn').classList.add('active');
+                document.getElementById('absoluteBtn').classList.remove('active');
+                drawCharts();
+            });
+            initMap();
+            drawCharts();
+        });
+    </script>
+</body>
+</html>
